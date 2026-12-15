@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>Profilauswahl</title>
+</head>
+<body>
+<div id="profilauswahlConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
+    <div data-role="content">
+        <div class="content-primary">
+            <h2 class="sectionTitle">Profilauswahl</h2>
+            <p>
+                Lege einen <b>Haushalt</b> an: Das <b>Haushalts-Konto</b> ist der Benutzer, mit dem man sich einmal anmeldet
+                (am besten ein eigener Benutzer ohne Bibliothekszugriff, z.&nbsp;B. „Familie“). Die <b>Profile</b> sind ganz normale
+                Jellyfin-Benutzer mit eigenem Verlauf, eigenen Favoriten und eigenen Rechten. Zu ihnen kann man danach ohne deren Passwort wechseln.
+            </p>
+            <p>Die Profilauswahl erreichst du unter <a id="pa-link" is="emby-linkbutton" class="button-link" target="_blank" href="#">/Profilauswahl</a>.</p>
+
+            <form id="profilauswahlConfigForm">
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="pa-inject" type="checkbox" is="emby-checkbox" />
+                        <span>„Profil wechseln“-Knopf in der Weboberfläche anzeigen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">
+                        Fügt oben rechts einen Knopf und auf der Anmeldeseite einen Link zur Profilauswahl ein.
+                        Dafür wird die index.html der Weboberfläche angepasst. Nach dem Speichern die Seite im Browser neu laden (Strg+F5).
+                    </div>
+                </div>
+
+                <div id="pa-households"></div>
+
+                <div style="margin:1.5em 0;">
+                    <button is="emby-button" type="button" id="pa-add" class="raised button-alt">
+                        <span>+ Haushalt hinzufügen</span>
+                    </button>
+                </div>
+
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                        <span>Speichern</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <style>
+        .pa-household { border: 1px solid rgba(255,255,255,.15); border-radius: 8px; padding: 1em 1.2em; margin: 1.5em 0; }
+        .pa-household h3 { margin-top: 0; display: flex; justify-content: space-between; align-items: center; }
+        .pa-row { display: flex; gap: 1em; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1em; }
+        .pa-row > label { display: flex; flex-direction: column; gap: .3em; flex: 1 1 220px; }
+        .pa-row input[type=text], .pa-row select, .pa-pin {
+            background: rgba(255,255,255,.08); color: inherit; border: 1px solid rgba(255,255,255,.2);
+            border-radius: 4px; padding: .55em .7em; font-size: 1em; }
+        .pa-row select option { color: #000; }
+        .pa-profile { display: flex; align-items: center; gap: 1em; padding: .35em 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+        .pa-profile label { flex: 1; display: flex; align-items: center; gap: .6em; cursor: pointer; }
+        .pa-pin { width: 9em; }
+        .pa-remove { background: none; border: 1px solid rgba(255,90,90,.6); color: #ff8080; border-radius: 4px; padding: .3em .8em; cursor: pointer; }
+    </style>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = '6f2b8c1e-4d3a-4b7e-9a51-2c8e7f0d9b13';
+            var page = document.querySelector('#profilauswahlConfigPage');
+            var users = [];
+            var config = null;
+
+            function esc(s) {
+                return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            function norm(id) { return String(id || '').replace(/-/g, '').toLowerCase(); }
+
+            function render() {
+                var box = page.querySelector('#pa-households');
+                box.innerHTML = '';
+                (config.Households || []).forEach(function (h, idx) {
+                    var div = document.createElement('div');
+                    div.className = 'pa-household';
+                    div.setAttribute('data-index', idx);
+
+                    var accountOptions = '<option value="">– Benutzer wählen –</option>' + users.map(function (u) {
+                        return '<option value="' + u.Id + '"' + (norm(u.Id) === norm(h.AccountUserId) ? ' selected' : '') + '>' + esc(u.Name) + '</option>';
+                    }).join('');
+
+                    var profileRows = users.map(function (u) {
+                        var p = (h.Profiles || []).filter(function (x) { return norm(x.UserId) === norm(u.Id); })[0];
+                        return '<div class="pa-profile" data-user="' + u.Id + '">' +
+                            '<label><input type="checkbox" class="pa-check"' + (p ? ' checked' : '') + '> ' + esc(u.Name) +
+                            (u.Policy && u.Policy.IsAdministrator ? ' <small style="opacity:.6">(Admin)</small>' : '') + '</label>' +
+                            '<input type="password" class="pa-pin" placeholder="PIN (optional)" autocomplete="new-password" value="' + esc(p ? p.Pin : '') + '">' +
+                            '</div>';
+                    }).join('');
+
+                    div.innerHTML =
+                        '<h3><span>Haushalt ' + (idx + 1) + '</span><button type="button" class="pa-remove">Entfernen</button></h3>' +
+                        '<div class="pa-row">' +
+                        '<label>Name (optional)<input type="text" class="pa-name" value="' + esc(h.Name) + '" placeholder="z. B. Familie"></label>' +
+                        '<label>Haushalts-Konto (Login)<select class="pa-account">' + accountOptions + '</select></label>' +
+                        '</div>' +
+                        '<div><b>Profile</b> <small style="opacity:.7">(Haken = darf ohne Passwort ausgewählt werden; PIN optional, z. B. für Admin-Profile)</small></div>' +
+                        profileRows;
+
+                    div.querySelector('.pa-remove').addEventListener('click', function () {
+                        collect();
+                        config.Households.splice(idx, 1);
+                        render();
+                    });
+                    box.appendChild(div);
+                });
+            }
+
+            function collect() {
+                var list = [];
+                page.querySelectorAll('.pa-household').forEach(function (div) {
+                    var h = {
+                        Name: div.querySelector('.pa-name').value.trim(),
+                        AccountUserId: div.querySelector('.pa-account').value || '00000000-0000-0000-0000-000000000000',
+                        Profiles: []
+                    };
+                    div.querySelectorAll('.pa-profile').forEach(function (row) {
+                        if (row.querySelector('.pa-check').checked) {
+                            h.Profiles.push({ UserId: row.getAttribute('data-user'), Pin: row.querySelector('.pa-pin').value.trim() });
+                        }
+                    });
+                    list.push(h);
+                });
+                config.Households = list;
+                config.InjectWebButton = page.querySelector('#pa-inject').checked;
+            }
+
+            function validate() {
+                var seen = {};
+                for (var i = 0; i < config.Households.length; i++) {
+                    var h = config.Households[i];
+                    var acc = norm(h.AccountUserId);
+                    if (!acc || /^0+$/.test(acc)) return 'Haushalt ' + (i + 1) + ': bitte ein Haushalts-Konto wählen.';
+                    if (seen[acc]) return 'Ein Benutzer kann nur Haushalts-Konto für einen Haushalt sein.';
+                    seen[acc] = true;
+                }
+                return null;
+            }
+
+            page.addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                var linkUrl = ApiClient.getUrl('Profilauswahl');
+                var link = page.querySelector('#pa-link');
+                link.href = linkUrl;
+                link.textContent = linkUrl;
+
+                Promise.all([ApiClient.getUsers(), ApiClient.getPluginConfiguration(pluginId)]).then(function (res) {
+                    users = res[0] || [];
+                    config = res[1] || {};
+                    config.Households = config.Households || [];
+                    page.querySelector('#pa-inject').checked = config.InjectWebButton !== false;
+                    render();
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            page.querySelector('#pa-add').addEventListener('click', function () {
+                collect();
+                config.Households.push({ Name: '', AccountUserId: '', Profiles: [] });
+                render();
+            });
+
+            page.querySelector('#profilauswahlConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                collect();
+                var problem = validate();
+                if (problem) {
+                    Dashboard.alert(problem);
+                    return false;
+                }
+                Dashboard.showLoadingMsg();
+                ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                });
+                return false;
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

@@ -27,16 +27,32 @@ In der Jellyfin-Oberfläche erscheint oben rechts ein Knopf **„Profil wechseln
 
 ## Installation
 
+### Variante A: über die Jellyfin-Oberfläche (empfohlen, mit Update-Hinweisen)
+
+1. **Dashboard → Plugins → Repositories** (in älteren Versionen: *Plugins → Kataloge → Zahnrad*) → **+**
+2. Name: `Profilauswahl`, URL:
+   ```
+   https://raw.githubusercontent.com/hompe1401/jellyfin-plugin-profilauswahl/main/manifest.json
+   ```
+3. **Plugins → Katalog → Profilauswahl → Installieren**
+4. Jellyfin neu starten.
+
+Jellyfin wählt automatisch den passenden Build (10.11 oder 12.x). Neue Versionen erscheinen dort als Update.
+
+> Das funktioniert nur, wenn das GitHub-Repository **öffentlich** ist. Aus einem privaten Repo kann der Jellyfin-Server nichts herunterladen.
+
+### Variante B: von Hand
+
 1. ZIP für deine Jellyfin-Version nehmen:
-   - selbst bauen: `.\build.ps1` → `dist\Profilauswahl_1.0.0.0_jellyfin-10.11.zip`
-   - oder bei GitHub unter **Actions** (Artefakte) bzw. **Releases** herunterladen
-   - Jellyfin 12.x: `.\build.ps1 -Jellyfin 12.4.0` (braucht das .NET 10 SDK) bzw. das `jellyfin-12.4`-ZIP aus GitHub Actions
-2. ZIP entpacken. Der Ordner `Profilauswahl_1.0.0.0` (mit `Jellyfin.Plugin.Profilauswahl.dll` und `meta.json`) kommt in den Plugin-Ordner des Servers:
+   - bei GitHub unter **Releases** herunterladen, oder
+   - selbst bauen: `.\build.ps1` → `dist\Profilauswahl_<Version>_jellyfin-10.11.zip` (Jellyfin 12.x: `.\build.ps1 -Jellyfin 12.4.0`, braucht das .NET 10 SDK)
+2. Im Plugin-Ordner des Servers einen Ordner `Profilauswahl` anlegen und den **Inhalt** des ZIPs (`Jellyfin.Plugin.Profilauswahl.dll`, `meta.json`) hineinkopieren:
    - Docker: `/config/plugins/` (also das gemountete Config-Verzeichnis)
    - Linux (Paket): `/var/lib/jellyfin/plugins/`
    - Windows: `%ProgramData%\Jellyfin\Server\plugins\`
 3. Jellyfin neu starten.
-4. **Dashboard → Plugins → Profilauswahl** öffnen.
+
+Danach: **Dashboard → Plugins → Profilauswahl** öffnen.
 
 ## Einrichtung
 
@@ -117,4 +133,11 @@ Aufbau:
 | `tizen/build-tizen.ps1` | baut und installiert die TV-App mit Profilauswahl |
 | `Web/configPage.html` | Einstellungen im Dashboard |
 
-Ein neues Release entsteht per Tag: `git tag v1.0.1; git push --tags`. GitHub Actions baut dann die ZIPs für 10.11 und 12.x und hängt sie ans Release.
+**Neues Release:** Version in `Jellyfin.Plugin.Profilauswahl.csproj` und `CHANGELOG.md` anpassen, committen, dann
+
+```powershell
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+GitHub Actions baut die ZIPs für 10.11 und 12.x, legt das Release an und trägt die neue Version samt MD5-Prüfsumme in `manifest.json` ein (Skript `scripts/update-manifest.ps1`). Jellyfin zeigt sie danach als Update an.

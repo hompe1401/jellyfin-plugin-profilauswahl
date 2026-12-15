@@ -51,6 +51,7 @@ foreach ($jf in $Jellyfin) {
 
     $zip = Join-Path $dist "Profilauswahl_${Version}_jellyfin-$($parts[0]).$($parts[1]).zip"
     Remove-Item $zip -ErrorAction SilentlyContinue
-    Compress-Archive -Path $stage -DestinationPath $zip
+    # Dateien direkt ins ZIP-Wurzelverzeichnis (so erwartet es Jellyfin beim Installieren aus einem Repository)
+    Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
     Write-Host "-> $zip" -ForegroundColor Green
 }

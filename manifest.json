@@ -12,16 +12,16 @@
         "changelog": "Siehe CHANGELOG.md",
         "targetAbi": "12.4.0.0",
         "sourceUrl": "https://github.com/hompe1401/jellyfin-plugin-profilauswahl/releases/download/v1.1.0/Profilauswahl_1.1.0.0_jellyfin-12.4.zip",
-        "checksum": "2e5d48ade5593d94b3f54ed930069420",
-        "timestamp": "2026-12-15T17:11:40Z"
+        "checksum": "fdc70e84247fcf5042dd8b434ff07967",
+        "timestamp": "2026-12-15T17:19:53Z"
       },
       {
         "version": "1.1.0.0",
         "changelog": "Siehe CHANGELOG.md",
         "targetAbi": "10.11.0.0",
         "sourceUrl": "https://github.com/hompe1401/jellyfin-plugin-profilauswahl/releases/download/v1.1.0/Profilauswahl_1.1.0.0_jellyfin-10.11.zip",
-        "checksum": "9a6cbdd9c6cf2be637c6e1385e845139",
-        "timestamp": "2026-12-15T17:11:40Z"
+        "checksum": "2f1a819f62d77860dea13aafd8e34eee",
+        "timestamp": "2026-12-15T17:19:53Z"
       }
     ]
   }

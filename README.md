@@ -11,7 +11,7 @@ Jedes Profil ist weiterhin ein ganz normaler Jellyfin-Benutzer mit eigenem Verla
 Browser ──► /Profilauswahl ──► Login mit Haushalts-Konto (einmalig, bleibt gespeichert)
                  │
                  ▼
-          „Wer schaut gerade?“  [Dennis] [Partner] [Kinder 🔒]
+          „Wer schaut gerade?“  [Alex] [Partner] [Kinder 🔒]
                  │  Klick (ggf. PIN)
                  ▼
      Plugin prüft: Gehört das Profil zu diesem Haushalt? PIN korrekt?

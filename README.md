@@ -110,7 +110,7 @@ Nach mehr als 30 Minuten im Hintergrund oder im Standby zeigt die App die Auswah
 | Samsung-TV mit der App aus dem Samsung-Store | ❌ (nicht veränderbar), stattdessen die selbst gebaute App nutzen |
 | Android TV, iOS, Kodi, Infuse … | ❌ eigene Login-Bildschirme; dort Quick Connect oder pro Profil einmal anmelden |
 
-Hinweis: Der „Profil wechseln“-Knopf wird in die `index.html` der Weboberfläche eingefügt. Ist dieser Ordner schreibgeschützt (manche Docker-Images), erscheint im Log eine Warnung. Die Auswahl funktioniert dann trotzdem über `/Profilauswahl`, nur ohne Knopf. Nach einem Jellyfin-Update fügt das Plugin den Knopf beim nächsten Start automatisch wieder ein.
+Hinweis: Das Plugin ergänzt die Weboberfläche beim Ausliefern um den „Profil wechseln“-Knopf (oben rechts neben dem Benutzerbild und im Benutzermenü). Es wird keine Datei verändert, das funktioniert also auch in Docker/TrueNAS mit schreibgeschütztem Web-Ordner. Nach der Installation oder einem Update die Seite einmal mit **Strg+F5** neu laden.
 
 ## Entwicklung
 

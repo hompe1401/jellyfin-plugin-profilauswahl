@@ -19,7 +19,7 @@
     api = window.location.origin + window.location.pathname.replace(/\/web(\/.*)?$/i, '');
   }
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var ACCOUNT_KEY = 'profilauswahl_account';
   var DEVICE_KEY = 'profilauswahl_deviceId';
   var STARTED_KEY = 'profilauswahl_started';
@@ -629,7 +629,57 @@
   // ---------------------------------------------------------------- Einbindung in die Jellyfin-Oberfläche
   var ICON = '<svg class="pa-hicon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-6 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm6 13H6v-1c0-2 4-3.1 6-3.1s6 1.1 6 3.1v1z"/></svg>';
 
+  function makeModernButton() {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'headerProfilauswahlButton';
+    btn.title = 'Profil wechseln';
+    btn.setAttribute('aria-label', 'Profil wechseln');
+    btn.style.cssText = 'background:none;border:0;color:inherit;cursor:pointer;padding:8px;margin:0 6px;border-radius:50%;' +
+      'display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:0;';
+    btn.innerHTML = ICON;
+    btn.addEventListener('click', function () { openPicker(); });
+    return btn;
+  }
+
+  // Neue Oberfläche (Jellyfin 10.11+/12.x im Browser): React-Kopfzeile mit Benutzermenü-Knopf
+  function addModernHeaderButton() {
+    var userBtn = document.querySelector('button[aria-controls="app-user-menu"]');
+    if (!userBtn) return;
+    var box = userBtn.parentNode;
+    var bar = box && box.parentNode;
+    if (!bar || bar.querySelector('.headerProfilauswahlButton')) return;
+    bar.insertBefore(makeModernButton(), box);
+  }
+
+  // Eintrag „Profil wechseln“ im Benutzermenü der neuen Oberfläche
+  function addUserMenuEntry() {
+    var menu = document.querySelector('#app-user-menu [role="menu"]');
+    if (!menu || menu.querySelector('.profilauswahlMenuItem')) return;
+    var template = menu.querySelector('[role="menuitem"]');
+    if (!template) return;
+    var item = template.cloneNode(true);
+    item.classList.add('profilauswahlMenuItem');
+    item.removeAttribute('href');
+    item.removeAttribute('id');
+    var icon = item.querySelector('svg');
+    if (icon) icon.outerHTML = ICON.replace('class="pa-hicon"', 'class="pa-hicon" style="width:24px;height:24px"');
+    var texts = item.querySelectorAll('.MuiListItemText-root, .MuiTypography-root');
+    var textEl = texts.length ? texts[texts.length - 1] : item;
+    textEl.textContent = 'Profil wechseln';
+    item.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      // Menü schließen (Escape) und Auswahl öffnen
+      try { menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); } catch (err) { /* */ }
+      openPicker();
+    }, true);
+    menu.insertBefore(item, menu.firstChild);
+  }
+
   function addHeaderButton() {
+    addModernHeaderButton();
+    addUserMenuEntry();
     var userBtn = document.querySelector('.skinHeader .headerUserButton');
     if (!userBtn || userBtn.classList.contains('hide')) return;
     var right = userBtn.parentNode;
@@ -692,6 +742,7 @@
   }
 
   function start() {
+    injectStyles();
     registerTvKeys();
     var scheduled = false;
     new MutationObserver(function () {

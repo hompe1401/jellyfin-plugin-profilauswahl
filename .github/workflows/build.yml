@@ -29,7 +29,7 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          $v = '1.1.0.0'
+          $v = '1.2.0.0'
           if ($env:GITHUB_REF -like 'refs/tags/v*') {
             $t = $env:GITHUB_REF_NAME.TrimStart('v')
             $v = ($t.Split('.') + @('0','0','0','0'))[0..3] -join '.'

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-15)
+
+- **Fix:** „Profil wechseln“ fehlte, wenn der Web-Ordner schreibgeschützt ist (Docker, TrueNAS, …).
+  Das Script wird jetzt beim Ausliefern der Seite eingefügt, es wird keine Datei mehr verändert.
+- **Fix:** Knopf funktioniert jetzt auch in der neuen Kopfzeile von Jellyfin 10.11/12.x im Browser
+- Neu: Eintrag „Profil wechseln“ im Benutzermenü (Klick aufs Benutzerbild oben rechts)
+
 ## 1.1.0 (2026-12-15)
 
 - **Samsung-TV (Tizen):** Profilauswahl direkt in der TV-App, mit Fernbedienung bedienbar

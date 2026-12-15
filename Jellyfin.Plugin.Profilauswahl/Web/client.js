@@ -19,7 +19,7 @@
     api = window.location.origin + window.location.pathname.replace(/\/web(\/.*)?$/i, '');
   }
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var ACCOUNT_KEY = 'profilauswahl_account';
   var DEVICE_KEY = 'profilauswahl_deviceId';
   var STARTED_KEY = 'profilauswahl_started';
@@ -130,13 +130,27 @@
     try { return JSON.parse(storageGet('jellyfin_credentials') || '{}') || {}; } catch (e) { return {}; }
   }
 
-  function currentWebUserId() {
+  function currentWebServer() {
     var creds = webCredentials();
     var servers = creds.Servers || [];
     for (var i = 0; i < servers.length; i++) {
-      if (serverInfo && servers[i].Id === serverInfo.Id && servers[i].AccessToken) return servers[i].UserId;
+      if (serverInfo && servers[i].Id === serverInfo.Id && servers[i].AccessToken) return servers[i];
     }
     return null;
+  }
+
+  function currentWebUserId() {
+    var s = currentWebServer();
+    return s ? s.UserId : null;
+  }
+
+  function sameId(a, b) {
+    return !!a && !!b && String(a).replace(/-/g, '').toLowerCase() === String(b).replace(/-/g, '').toLowerCase();
+  }
+
+  // Ist in der Jellyfin-Oberfläche gerade das Haushalts-Konto selbst angemeldet (statt eines Profils)?
+  function webIsHousehold() {
+    return !!(account && account.token && sameId(currentWebUserId(), account.userId));
   }
 
   // ---------------------------------------------------------------- Styles
@@ -346,7 +360,7 @@
         '<div class="pa-profiles">' + tiles + '</div>' +
         '<p class="pa-error"></p>' +
         '<div class="pa-footer">' +
-        (current ? '<button type="button" class="pa-btn pa-f pa-close">Zurück</button>' : '') +
+        (current && !webIsHousehold() ? '<button type="button" class="pa-btn pa-f pa-close">Zurück</button>' : '') +
         (!isTv ? '<button type="button" class="pa-btn pa-f pa-authorize">TV-Code bestätigen</button>' : '') +
         '<button type="button" class="pa-btn pa-f pa-logout">Haushalts-Konto abmelden</button>' +
         '</div>' +
@@ -520,9 +534,21 @@
 
   function logoutAccount(silent) {
     var a = account;
+    var web = currentWebServer();
     saveAccount(null);
     if (a && a.token) {
       request('POST', '/Sessions/Logout', undefined, a.token).catch(function () { /* */ });
+    }
+    // War das Haushalts-Konto auch in der Oberfläche angemeldet: dort ebenfalls abmelden
+    if (a && web && web.AccessToken === a.token) {
+      var creds = webCredentials();
+      var servers = creds.Servers || [];
+      for (var i = 0; i < servers.length; i++) {
+        if (servers[i].Id === web.Id) { servers[i].AccessToken = null; servers[i].UserId = null; }
+      }
+      storageSet('jellyfin_credentials', JSON.stringify(creds));
+      restartApp();
+      return;
     }
     if (silent !== true) showLogin('');
   }
@@ -582,7 +608,7 @@
   function goBack() {
     if (view === 'pin' || view === 'authorize' || view === 'authorized') { showProfiles(); return; }
     if (view === 'qc') { showLogin(''); return; }
-    if (view === 'login' || currentWebUserId()) { dismiss(); }
+    if (view === 'login' || (currentWebUserId() && !webIsHousehold())) { dismiss(); }
     // Ohne angemeldetes Profil bleibt die Auswahl offen (sonst würde die TV-App beendet)
   }
 
@@ -717,8 +743,32 @@
     container.insertBefore(btn, container.firstChild);
   }
 
+  // Wurde in der normalen Jellyfin-Anmeldung das Haushalts-Konto verwendet? Dann dessen Sitzung übernehmen.
+  var householdChecked = {};
+  function detectHouseholdLogin() {
+    var web = currentWebServer();
+    if (!web || !web.UserId || !web.AccessToken) return;
+    if (account && account.token && sameId(account.userId, web.UserId)) return;
+    var key = web.UserId + '|' + web.AccessToken;
+    if (householdChecked[key]) return;
+    householdChecked[key] = true;
+    request('GET', '/Profilauswahl/Profiles', undefined, web.AccessToken).then(function () {
+      // 200 = dieses Konto ist ein Haushalts-Konto
+      var cur = currentWebServer();
+      if (!cur || cur.AccessToken !== web.AccessToken) return;
+      saveAccount({ token: web.AccessToken, userId: web.UserId, name: '', serverId: web.Id });
+      tick();
+    }).catch(function () { /* 403 = normales Profil, nichts zu tun */ });
+  }
+
   function autoOpen() {
-    if (overlay || !account || !account.token) return;
+    if (overlay) return;
+    // Haushalts-Konto angemeldet: immer direkt „Wer schaut gerade?“ (außer auf der Wiedergabe-Seite)
+    if (webIsHousehold() && !/\/video|\/queue/i.test(window.location.hash)) {
+      openPicker();
+      return;
+    }
+    if (!account || !account.token) return;
     if (isLoginPage() && !sessionGet(DISMISSED_KEY)) {
       openPicker();
       return;
@@ -737,7 +787,10 @@
     try {
       addHeaderButton();
       addLoginButton();
-      if (ready) autoOpen();
+      if (ready) {
+        detectHouseholdLogin();
+        autoOpen();
+      }
     } catch (e) { /* niemals die Oberfläche stören */ }
   }
 

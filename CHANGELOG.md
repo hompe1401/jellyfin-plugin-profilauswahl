@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 (2026-12-15)
+
+- Neu: Wer sich in der normalen Jellyfin-Anmeldung mit dem Haushalts-Konto anmeldet, sieht sofort „Wer schaut gerade?“.
+  Solange das Haushalts-Konto angemeldet ist, bleibt die Auswahl offen. Der Umweg über `/Profilauswahl` entfällt.
+- „Haushalts-Konto abmelden“ meldet in diesem Fall auch die Jellyfin-Oberfläche ab.
+
 ## 1.2.0 (2026-12-15)
 
 - **Fix:** „Profil wechseln“ fehlte, wenn der Web-Ordner schreibgeschützt ist (Docker, TrueNAS, …).

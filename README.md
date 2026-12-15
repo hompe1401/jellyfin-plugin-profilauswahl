@@ -110,6 +110,8 @@ Nach mehr als 30 Minuten im Hintergrund oder im Standby zeigt die App die Auswah
 | Samsung-TV mit der App aus dem Samsung-Store | ❌ (nicht veränderbar), stattdessen die selbst gebaute App nutzen |
 | Android TV, iOS, Kodi, Infuse … | ❌ eigene Login-Bildschirme; dort Quick Connect oder pro Profil einmal anmelden |
 
+Meldet man sich in der ganz normalen Jellyfin-Anmeldung mit dem **Haushalts-Konto** an, erscheint sofort „Wer schaut gerade?“. Solange das Haushalts-Konto selbst angemeldet ist, bleibt die Auswahl offen, man landet also nie auf dessen leerer Startseite.
+
 Hinweis: Das Plugin ergänzt die Weboberfläche beim Ausliefern um den „Profil wechseln“-Knopf (oben rechts neben dem Benutzerbild und im Benutzermenü). Es wird keine Datei verändert, das funktioniert also auch in Docker/TrueNAS mit schreibgeschütztem Web-Ordner. Nach der Installation oder einem Update die Seite einmal mit **Strg+F5** neu laden.
 
 ## Entwicklung

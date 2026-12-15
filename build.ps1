@@ -8,7 +8,7 @@
 #>
 param(
     [string[]]$Jellyfin = @('10.11.11'),
-    [string]$Version = '1.2.0.0'
+    [string]$Version = '1.3.0.0'
 )
 
 $ErrorActionPreference = 'Stop'

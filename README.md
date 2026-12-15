@@ -59,13 +59,40 @@ Später ein drittes Profil? Einfach einen weiteren Jellyfin-Benutzer anlegen und
 - PINs stehen im Klartext in der Plugin-Konfiguration (die nur Admins lesen können). Nimm also keine PIN, die du woanders verwendest.
 - Das Haushalts-Konto bleibt im Browser gespeichert, bis man unten auf „Haushalts-Konto abmelden“ klickt. Auf fremden Geräten also abmelden.
 
-## Was geht und was (noch) nicht
+## Samsung-TV (Tizen)
+
+Die TV-App bringt ihre eigene Jellyfin-Oberfläche mit. Deshalb baut man sie einmal selbst mit einem kleinen Loader, der die Profilauswahl vom Server nachlädt. Spätere Plugin-Updates kommen danach automatisch auf den Fernseher, ohne die App neu zu bauen.
+
+**Voraussetzungen:** Tizen Studio mit Zertifikatsprofil (hier `Jellyfin`), Node.js, `jellyfin-web` und `jellyfin-tizen` geklont (Standard: `Desktop\Programme\Jellyfin\…`), TV im Entwicklermodus.
+
+```powershell
+# nur bauen -> dist\Jellyfin.wgt
+.\tizen\build-tizen.ps1
+
+# bauen und direkt auf den Fernseher installieren
+.\tizen\build-tizen.ps1 -TvIp 192.168.178.50
+```
+
+`-RebuildWeb` baut jellyfin-web neu, z. B. nach einem Server-Update auf eine neue Jellyfin-Version. Die jellyfin-web-Version sollte zur Server-Version passen.
+
+**Bedienung am TV:**
+1. Beim ersten Start wie gewohnt den Server verbinden. Auf der Anmeldeseite erscheint **„Mit Haushalts-Konto anmelden (Profilauswahl)“**.
+2. **„Mit Code anmelden (Quick Connect)“** wählen. Der TV zeigt einen 6-stelligen Code.
+3. Am Handy/PC die Profilauswahl öffnen (angemeldet mit dem Haushalts-Konto) → **„TV-Code bestätigen“** → Code eingeben. Alternativ Benutzername/Passwort mit der Fernbedienung eintippen.
+4. Ab jetzt erscheint beim Start der App **„Wer schaut gerade?“**: Profil mit den Pfeiltasten wählen, OK drücken. Bei PIN-Profilen die PIN über die Zifferntasten oder das Zahlenfeld eingeben.
+5. Wechseln: der Profil-Knopf oben rechts in der Kopfzeile. Die Zurück-Taste schließt die Auswahl.
+
+Nach mehr als 30 Minuten im Hintergrund oder im Standby zeigt die App die Auswahl erneut an (wie bei Netflix). Abschaltbar in den Plugin-Einstellungen.
+
+## Was geht und was nicht
 
 | Client | Profilauswahl |
 |---|---|
-| Jellyfin im Browser (PC, Handy, Tablet) | ✅ voll |
+| Jellyfin im Browser (PC, Handy, Tablet) | ✅ |
+| Samsung-TV mit selbst gebauter App (`tizen/build-tizen.ps1`) | ✅ |
 | Jellyfin Media Player / Desktop-App (Weboberfläche vom Server) | ✅ sollte funktionieren |
-| Samsung-TV (jellyfin-tizen), Android TV, iOS, Kodi, Infuse … | ❌ Diese Apps haben ihren eigenen Login-Bildschirm, den ein Server-Plugin nicht ersetzen kann. Dort weiter **Quick Connect** nutzen (Code am TV, im Browser bestätigen) oder pro Profil einmal anmelden. Die Apps merken sich die Anmeldung dann. |
+| Samsung-TV mit der App aus dem Samsung-Store | ❌ (nicht veränderbar), stattdessen die selbst gebaute App nutzen |
+| Android TV, iOS, Kodi, Infuse … | ❌ eigene Login-Bildschirme; dort Quick Connect oder pro Profil einmal anmelden |
 
 Hinweis: Der „Profil wechseln“-Knopf wird in die `index.html` der Weboberfläche eingefügt. Ist dieser Ordner schreibgeschützt (manche Docker-Images), erscheint im Log eine Warnung. Die Auswahl funktioniert dann trotzdem über `/Profilauswahl`, nur ohne Knopf. Nach einem Jellyfin-Update fügt das Plugin den Knopf beim nächsten Start automatisch wieder ein.
 
@@ -85,7 +112,9 @@ Aufbau:
 | `Api/ProfilauswahlController.cs` | `GET /Profilauswahl` (Seite), `GET /Profilauswahl/Profiles`, `POST /Profilauswahl/Switch` |
 | `WebIndexInjector.cs` | fügt den „Profil wechseln“-Knopf in die Weboberfläche ein |
 | `Web/page.html` | die „Wer schaut gerade?“-Seite |
-| `Web/client.js` | Knopf in der Jellyfin-Oberfläche |
+| `Web/client.js` | Profilauswahl-Einblendung für Browser und TV (ES5, Fernbedienung) |
+| `tizen/profilauswahl-loader.js` | Loader für die TV-App, lädt `client.js` vom Server |
+| `tizen/build-tizen.ps1` | baut und installiert die TV-App mit Profilauswahl |
 | `Web/configPage.html` | Einstellungen im Dashboard |
 
 Ein neues Release entsteht per Tag: `git tag v1.0.1; git push --tags`. GitHub Actions baut dann die ZIPs für 10.11 und 12.x und hängt sie ans Release.

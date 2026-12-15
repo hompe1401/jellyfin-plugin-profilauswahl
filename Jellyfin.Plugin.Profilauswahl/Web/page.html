@@ -117,7 +117,7 @@
   function webDeviceId() {
     var id = localStorage.getItem('_deviceId2');
     if (!id) {
-      id = window.btoa ? btoa([navigator.userAgent, Date.now()].join('|')).replaceAll('=', '1') : String(Date.now());
+      id = window.btoa ? btoa([navigator.userAgent, Date.now()].join('|')).replace(/=/g, '1') : String(Date.now());
       localStorage.setItem('_deviceId2', id);
     }
     return id;

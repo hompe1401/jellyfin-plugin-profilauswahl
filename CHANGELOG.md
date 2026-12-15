@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 (2026-12-15)
+
+- **Samsung-TV (Tizen):** Profilauswahl direkt in der TV-App, mit Fernbedienung bedienbar
+  - Loader für jellyfin-tizen + Build-/Installationsskript `tizen/build-tizen.ps1`
+  - „Wer schaut gerade?“ beim Start der TV-App und nach mehr als 30 Minuten Pause (abschaltbar)
+  - PIN-Eingabe über Zahlenfeld auf dem Bildschirm oder über die Zifferntasten der Fernbedienung
+  - Anmeldung des Haushalts-Kontos per Quick-Connect-Code (kein Tippen mit der Fernbedienung)
+- Im Browser: „TV-Code bestätigen“, um den Fernseher mit dem Haushalts-Konto zu verbinden
+- Die Profilauswahl ist jetzt eine Einblendung direkt in Jellyfin (kein Seitenwechsel mehr)
+- Optional: Profilauswahl auch im Browser beim Öffnen anzeigen
+
 ## 1.0.0 (2026-12-15)
 
 - Erste Version: Haushalts-Konto, „Wer schaut gerade?“-Seite, Profilwechsel ohne Passwort

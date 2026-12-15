@@ -18,6 +18,16 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Gets or sets a value indicating whether a "Profil wechseln" button is injected into the Jellyfin web UI.
     /// </summary>
     public bool InjectWebButton { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the profile picker opens automatically when the TV app starts.
+    /// </summary>
+    public bool ShowOnStartTv { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the profile picker opens automatically when the web UI is opened in a browser.
+    /// </summary>
+    public bool ShowOnStartWeb { get; set; }
 }
 
 /// <summary>

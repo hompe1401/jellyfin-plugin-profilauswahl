@@ -60,6 +60,20 @@ public class ProfilauswahlController : ControllerBase
     [Produces("application/javascript")]
     public ActionResult GetClientScript() => Resource("client.js", "application/javascript; charset=utf-8");
 
+    /// <summary>Öffentliche Einstellungen für die Clients (Web und TV).</summary>
+    [HttpGet("Settings")]
+    [AllowAnonymous]
+    public ActionResult<ClientSettings> GetSettings()
+    {
+        var config = Plugin.Instance?.Configuration;
+        return new ClientSettings
+        {
+            ShowOnStartTv = config?.ShowOnStartTv ?? true,
+            ShowOnStartWeb = config?.ShowOnStartWeb ?? false,
+            Version = typeof(Plugin).Assembly.GetName().Version?.ToString() ?? "1.0.0.0"
+        };
+    }
+
     /// <summary>Liefert die Profile des Haushalts, zu dem das angemeldete Konto gehört.</summary>
     [HttpGet("Profiles")]
     [Authorize]
@@ -203,6 +217,19 @@ public class ProfilauswahlController : ControllerBase
         Response.Headers["Cache-Control"] = "no-cache";
         return File(stream, contentType);
     }
+}
+
+/// <summary>Öffentliche Client-Einstellungen.</summary>
+public class ClientSettings
+{
+    /// <summary>Gets or sets a value indicating whether the picker opens when the TV app starts.</summary>
+    public bool ShowOnStartTv { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the picker opens when the web UI is opened.</summary>
+    public bool ShowOnStartWeb { get; set; }
+
+    /// <summary>Gets or sets the plugin version.</summary>
+    public string Version { get; set; } = string.Empty;
 }
 
 /// <summary>Anfrage zum Profilwechsel.</summary>

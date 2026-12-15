@@ -28,6 +28,23 @@
                     </div>
                 </div>
 
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="pa-start-tv" type="checkbox" is="emby-checkbox" />
+                        <span>Beim Start der TV-App „Wer schaut gerade?“ anzeigen</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">
+                        Wie bei Netflix: Beim Öffnen der Samsung-TV-App (und nach mehr als 30 Minuten Pause) erscheint die Profilauswahl.
+                    </div>
+                </div>
+
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="pa-start-web" type="checkbox" is="emby-checkbox" />
+                        <span>Auch im Browser beim Öffnen die Profilauswahl anzeigen</span>
+                    </label>
+                </div>
+
                 <div id="pa-households"></div>
 
                 <div style="margin:1.5em 0;">
@@ -131,6 +148,8 @@
                 });
                 config.Households = list;
                 config.InjectWebButton = page.querySelector('#pa-inject').checked;
+                config.ShowOnStartTv = page.querySelector('#pa-start-tv').checked;
+                config.ShowOnStartWeb = page.querySelector('#pa-start-web').checked;
             }
 
             function validate() {
@@ -157,6 +176,8 @@
                     config = res[1] || {};
                     config.Households = config.Households || [];
                     page.querySelector('#pa-inject').checked = config.InjectWebButton !== false;
+                    page.querySelector('#pa-start-tv').checked = config.ShowOnStartTv !== false;
+                    page.querySelector('#pa-start-web').checked = config.ShowOnStartWeb === true;
                     render();
                     Dashboard.hideLoadingMsg();
                 });
